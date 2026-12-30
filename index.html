@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Stock Opname BPKB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #F0F4F8;
+      --surface: #FFFFFF;
+      --navy: #102A43;
+      --steel: #334E68;
+      --muted: #627D98;
+      --border: #D9E2EC;
+      --blue: #2776EA;
+      --cyan: #0598CE;
+      --green: #059669;
+      --green-bg: #ECFDF5;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(16, 42, 67, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; user-select: none; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 6px 14px rgba(39, 118, 234, 0.25);
+      cursor: default; flex-shrink: 0;
+    }
+    .brand-icon svg { width: 26px; height: 26px; }
+    .brand-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+    .brand-sub { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .header-meta {
+      font-size: 12px; color: var(--steel); background: var(--surface);
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    }
+
+    /* Status Card Groups */
+    .status-section { margin-bottom: 16px; }
+    .status-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; padding: 0 2px;
+    }
+    .status-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--steel);
+    }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-itr { background: #F59E0B; }
+    .dot-ohd { background: var(--blue); }
+    .dot-oln { background: #7C3AED; }
+    .status-progress { font-size: 12px; font-weight: 700; color: var(--steel); }
+
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      text-align: center; box-shadow: var(--shadow);
+    }
+    .kpi-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .kpi-val { font-size: 32px; font-weight: 800; line-height: 1.1; }
+    .kpi-total { color: var(--blue); }
+    .kpi-found { color: var(--green); }
+    .kpi-miss { color: var(--red); }
+
+    /* Panel */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      font-size: 15px; font-weight: 800; color: var(--navy);
+      margin-bottom: 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1.4fr 1fr auto;
+      gap: 12px; align-items: end; margin-bottom: 14px;
+    }
+    .field label {
+      display: block; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--steel); margin-bottom: 6px;
+    }
+    .input, .select {
+      width: 100%; height: 42px; padding: 0 12px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 14px; color: var(--navy);
+      background: #FAFBFD; outline: none; transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus { border-color: var(--blue); background: #fff; }
+
+    .upload-row {
+      display: grid; grid-template-columns: 1fr auto auto;
+      gap: 12px; align-items: center;
+    }
+    .dropzone {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border: 1.8px dashed #9FB3C8; border-radius: 12px;
+      padding: 12px 16px; background: #F7FAFC; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--blue); background: #EBF4FF; }
+    .dropzone input { display: none; }
+    .dz-text { font-size: 13px; color: var(--steel); }
+    .dz-text strong { color: var(--navy); }
+    .dz-badge {
+      font-size: 11px; font-weight: 700; color: var(--blue);
+      background: #E0ECFF; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      height: 42px; padding: 0 18px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1E60C6; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-sm { height: 34px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Banner */
+    .banner {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; display: none;
+    }
+    .banner.show { display: block; }
+    .banner-warn { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber); }
+    .banner-ok { background: var(--green-bg); border: 1px solid #6EE7B7; color: #065F46; }
+    .banner-err { background: var(--red-bg); border: 1px solid #FCA5A5; color: #991B1B; }
+    .banner-list { margin-top: 6px; padding-left: 18px; font-weight: 500; font-size: 12px; }
+
+    /* Progress Bar */
+    .progress-wrap { margin-top: 12px; display: none; }
+    .progress-wrap.show { display: block; }
+    .progress-track { width: 100%; height: 10px; background: #DCE6F1; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width 0.2s; }
+    .progress-text { font-size: 12px; color: var(--steel); font-weight: 600; margin-top: 5px; }
+
+    /* Chart & Tabs */
+    .chart-box { position: relative; height: 290px; width: 100%; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1.5px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 14px; border: none; background: transparent;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent;
+      margin-bottom: -1.5px;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .toolbar .input, .toolbar .select { height: 38px; font-size: 13px; width: auto; min-width: 150px; }
+    .toolbar .search-grow { flex: 1; min-width: 200px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead { background: var(--navy); color: #fff; }
+    th { padding: 10px 12px; text-align: left; font-weight: 700; white-space: nowrap; }
+    td { padding: 9px 12px; border-top: 1px solid #E6ECF2; color: var(--navy); vertical-align: top; }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .empty-row { text-align: center; color: var(--muted); padding: 24px !important; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-itr { background: #FEF3C7; color: #92400E; }
+    .b-ohd { background: #DBEAFE; color: #1E40AF; }
+    .b-oln { background: #EDE9FE; color: #5B21B6; }
+    .b-inv { background: #FEE2E2; color: #991B1B; }
+    .b-found { background: #D1FAE5; color: #065F46; }
+    .b-miss { background: #FEE2E2; color: #991B1B; }
+    .b-dup { background: #FEF3C7; color: #92400E; }
+
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px; font-size: 12.5px; color: var(--steel); gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Admin View */
+    .hidden { display: none !important; }
+    .admin-bar {
+      background: var(--navy); color: #fff; padding: 14px 18px;
+      border-radius: var(--radius); display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .export-grid { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+    /* Modal PIN */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(16, 42, 67, 0.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 16px; padding: 24px;
+      width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+    /* Footer */
+    .footer {
+      text-align: center; font-size: 11.5px; color: var(--muted);
+      margin-top: 28px; opacity: 0.85;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .upload-row { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .kpi-val { font-size: 24px; }
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: 1fr; }
+      .brand-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER (klik 3x ikon logo di kiri atas untuk membuka akses Admin) -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" id="brandLogo" title="Stock Opname BPKB">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Stock Opname BPKB</h1>
+          <div class="brand-sub" id="branchSubtitle">Masukkan ID Cabang untuk menampilkan data</div>
+        </div>
+      </div>
+      <div class="header-meta" id="lastSyncInfo">Belum ada cabang dimuat</div>
+    </header>
+
+    <!-- ================= VIEW UTAMA (PIC CABANG) ================= -->
+    <main id="picView">
+      <!-- 9 KARTU TERPISAH PER STATUS (TANPA TOTAL KESELURUHAN) -->
+      <section class="status-section">
+        <div class="status-strip">
+          <div class="status-label"><span class="status-dot dot-itr"></span>STATUS: ITR</div>
+          <div class="status-progress" id="pctITR">Progress: 0%</div>
+        </div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB ITR</div><div class="kpi-val kpi-total" id="itrTotal">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="itrFound">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="itrMiss">0</div></div>
+        </div>
+      </section>
+
+      <section class="status-section">
+        <div class="status-strip">
+          <div class="status-label"><span class="status-dot dot-ohd"></span>STATUS: OHD</div>
+          <div class="status-progress" id="pctOHD">Progress: 0%</div>
+        </div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB OHD</div><div class="kpi-val kpi-total" id="ohdTotal">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="ohdFound">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="ohdMiss">0</div></div>
+        </div>
+      </section>
+
+      <section class="status-section">
+        <div class="status-strip">
+          <div class="status-label"><span class="status-dot dot-oln"></span>STATUS: OLN</div>
+          <div class="status-progress" id="pctOLN">Progress: 0%</div>
+        </div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB OLN</div><div class="kpi-val kpi-total" id="olnTotal">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="olnFound">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="olnMiss">0</div></div>
+        </div>
+      </section>
+
+      <div id="invalidStatusBanner" class="banner banner-warn" style="margin-bottom:16px;"></div>
+
+      <!-- FORM INPUT & UPLOAD -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Upload Data Stock Opname</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnDownloadTpl">Download Template (.xlsx)</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="npkPic">NPK PIC *</label>
+            <input id="npkPic" class="input" type="text" placeholder="Contoh: 12345" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="namaPic">NAMA PIC *</label>
+            <input id="namaPic" class="input" type="text" placeholder="Contoh: REKSA PRATAMA" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="idCabang">ID CABANG *</label>
+            <input id="idCabang" class="input" type="text" placeholder="Contoh: 1091" autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-outline" id="btnLoadBranch">Muat Cabang</button>
+        </div>
+
+        <div class="upload-row">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+            <div class="dz-text" id="dzText">
+              <strong>Pilih atau seret file Excel/CSV</strong> (Kolom wajib: NO_KONTRAK &amp; NO_POLISI)
+            </div>
+            <span class="dz-badge" id="dzBadge">Belum ada file</span>
+          </label>
+          <button type="button" class="btn btn-primary" id="btnSubmitUpload" disabled>Proses &amp; Upload</button>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">Memproses...</div>
+        </div>
+
+        <div class="banner" id="uploadBanner"></div>
+      </section>
+
+      <!-- GRAFIK BATANG -->
+      <section class="panel">
+        <div class="panel-title">Grafik Progress Stock Opname per Status</div>
+        <div class="chart-box">
+          <canvas id="branchChart"></canvas>
+        </div>
+      </section>
+
+      <!-- TABEL DETAIL CABANG -->
+      <section class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-pictab="master">Hasil Opname (Master)</button>
+          <button class="tab-btn" data-pictab="anomali">Anomali &amp; Duplikat Cabang</button>
+        </div>
+
+        <div id="picTabMaster">
+          <div class="toolbar">
+            <select id="filterStatus" class="select">
+              <option value="ALL">Semua Status</option>
+              <option value="ITR">ITR</option>
+              <option value="OHD">OHD</option>
+              <option value="OLN">OLN</option>
+              <option value="INVALID">Status Invalid</option>
+            </select>
+            <select id="filterHasil" class="select">
+              <option value="ALL">Semua Hasil</option>
+              <option value="DITEMUKAN">Ditemukan</option>
+              <option value="BELUM">Belum Ditemukan</option>
+            </select>
+            <input id="searchMaster" class="input search-grow" type="text" placeholder="Cari No. Polisi / No. Kontrak / Nama Anggota / No. BPKB..." />
+            <button type="button" class="btn btn-outline btn-sm" id="btnSearchMaster">Terapkan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Polisi</th>
+                  <th>No. Kontrak</th>
+                  <th>Nama Anggota</th>
+                  <th>No. BPKB</th>
+                  <th>Status</th>
+                  <th>Hasil Opname</th>
+                  <th>Tgl Opname</th>
+                  <th>PIC</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMaster">
+                <tr><td colspan="9" class="empty-row">Masukkan ID Cabang lalu klik "Muat Cabang".</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagMaster"></div>
+        </div>
+
+        <div id="picTabAnomali" class="hidden">
+          <div class="toolbar">
+            <input id="searchBranchAnom" class="input search-grow" type="text" placeholder="Cari No. Polisi / Kategori / Keterangan..." />
+            <button type="button" class="btn btn-outline btn-sm" id="btnSearchBranchAnom">Terapkan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>No. Polisi</th>
+                  <th>No. Kontrak</th>
+                  <th>Kategori</th>
+                  <th>Cabang Master</th>
+                  <th>Status Master</th>
+                  <th>PIC</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBranchAnom">
+                <tr><td colspan="8" class="empty-row">Masukkan ID Cabang untuk melihat log anomali.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagBranchAnom"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= VIEW TERSEMBUNYI: ADMIN MONITORING ================= -->
+    <main id="adminView" class="hidden">
+      <div class="admin-bar">
+        <div>
+          <strong style="font-size:16px;">Monitoring Admin — Semua Cabang</strong>
+          <div style="font-size:12px; opacity:0.85;" id="adminUpdated">Memuat ringkasan...</div>
+        </div>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btnAdminRefresh">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAdminRebuild">Rebuild Index</button>
+          <button type="button" class="btn btn-green btn-sm" id="btnExportFull">Export Full Spreadsheet (.xlsx)</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnAdminExit">Tutup &amp; Logout</button>
+        </div>
+      </div>
+
+      <!-- 9 KPI GABUNGAN SEMUA CABANG (TERPISAH PER STATUS) -->
+      <section class="status-section">
+        <div class="status-strip"><div class="status-label"><span class="status-dot dot-itr"></span>REKAP ITR (SEMUA CABANG)</div><div class="status-progress" id="admPctITR">0%</div></div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB ITR</div><div class="kpi-val kpi-total" id="admItrT">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="admItrF">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="admItrM">0</div></div>
+        </div>
+      </section>
+      <section class="status-section">
+        <div class="status-strip"><div class="status-label"><span class="status-dot dot-ohd"></span>REKAP OHD (SEMUA CABANG)</div><div class="status-progress" id="admPctOHD">0%</div></div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB OHD</div><div class="kpi-val kpi-total" id="admOhdT">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="admOhdF">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="admOhdM">0</div></div>
+        </div>
+      </section>
+      <section class="status-section">
+        <div class="status-strip"><div class="status-label"><span class="status-dot dot-oln"></span>REKAP OLN (SEMUA CABANG)</div><div class="status-progress" id="admPctOLN">0%</div></div>
+        <div class="cards-3">
+          <div class="kpi-card"><div class="kpi-title">TOTAL BPKB OLN</div><div class="kpi-val kpi-total" id="admOlnT">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">DITEMUKAN</div><div class="kpi-val kpi-found" id="admOlnF">0</div></div>
+          <div class="kpi-card"><div class="kpi-title">BELUM DITEMUKAN</div><div class="kpi-val kpi-miss" id="admOlnM">0</div></div>
+        </div>
+      </section>
+
+      <!-- EXPORT TERFILTER KHUSUS ADMIN -->
+      <section class="panel">
+        <div class="panel-title">Export Data Terfilter (Khusus Admin)</div>
+        <div class="export-grid">
+          <input id="expCabang" class="input" style="width:170px;" type="text" placeholder="ID Cabang (cth: 1091)" />
+          <select id="expStatus" class="select" style="width:150px;">
+            <option value="ALL">Semua Status</option>
+            <option value="ITR">ITR</option>
+            <option value="OHD">OHD</option>
+            <option value="OLN">OLN</option>
+          </select>
+          <select id="expHasil" class="select" style="width:170px;">
+            <option value="ALL">Semua Hasil</option>
+            <option value="DITEMUKAN">Ditemukan</option>
+            <option value="BELUM">Belum Ditemukan</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnExportBranchCsv">Export Cabang (.csv)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportAnomCsv">Export LOG_ANOMALI (.csv)</button>
+        </div>
+        <div class="banner" id="adminBanner"></div>
+      </section>
+
+      <!-- GRAFIK CABANG ADMIN -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Grafik per Cabang (Berdasarkan Status)</span>
+          <select id="admChartStatus" class="select" style="width:150px; height:34px; font-size:12px;">
+            <option value="ITR">Status: ITR</option>
+            <option value="OHD">Status: OHD</option>
+            <option value="OLN">Status: OLN</option>
+          </select>
+        </div>
+        <div class="chart-box" style="height:320px;">
+          <canvas id="adminChart"></canvas>
+        </div>
+      </section>
+
+      <!-- TABEL MONITORING ADMIN -->
+      <section class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-admtab="summary">Rekap Cabang</button>
+          <button class="tab-btn" data-admtab="anomali">LOG_ANOMALI Lintas Cabang</button>
+          <button class="tab-btn" data-admtab="upload">LOG_UPLOAD</button>
+        </div>
+
+        <div id="admTabSummary">
+          <div class="toolbar">
+            <input id="admSearchBranch" class="input search-grow" type="text" placeholder="Cari ID Cabang atau Nama Cabang..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Cabang</th>
+                  <th>Nama Cabang</th>
+                  <th>ITR (Ditemukan/Total)</th>
+                  <th>OHD (Ditemukan/Total)</th>
+                  <th>OLN (Ditemukan/Total)</th>
+                  <th>Invalid</th>
+                  <th>Last Update</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdmSummary"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admTabAnomali" class="hidden">
+          <div class="toolbar">
+            <select id="admAnomCat" class="select">
+              <option value="ALL">Semua Kategori</option>
+              <option value="DUPLIKAT_DALAM_FILE">DUPLIKAT_DALAM_FILE</option>
+              <option value="DUPLIKAT_SUDAH_OPNAME">DUPLIKAT_SUDAH_OPNAME</option>
+              <option value="BEDA_CABANG">BEDA_CABANG</option>
+              <option value="TIDAK_TERDAFTAR">TIDAK_TERDAFTAR</option>
+              <option value="AMBIGU_BUTUH_NO_KONTRAK">AMBIGU_BUTUH_NO_KONTRAK</option>
+              <option value="STATUS_TIDAK_VALID">STATUS_TIDAK_VALID</option>
+            </select>
+            <input id="admAnomSearch" class="input search-grow" type="text" placeholder="Cari cabang / nopol / kontrak / PIC..." />
+            <button type="button" class="btn btn-outline btn-sm" id="btnAdmAnomSearch">Terapkan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th><th>Cab. Upload</th><th>PIC</th><th>No. Polisi</th>
+                  <th>No. Kontrak</th><th>Kategori</th><th>Cab. Master</th><th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdmAnom"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagAdmAnom"></div>
+        </div>
+
+        <div id="admTabUpload" class="hidden">
+          <div class="toolbar">
+            <input id="admUpSearch" class="input search-grow" type="text" placeholder="Cari cabang / PIC / nama file..." />
+            <button type="button" class="btn btn-outline btn-sm" id="btnAdmUpSearch">Terapkan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th><th>ID Cabang</th><th>PIC</th><th>Nama File</th>
+                  <th>Total</th><th>Match Baru</th><th>Dup File</th><th>Dup Lama</th><th>Beda Cab.</th><th>Anomali Lain</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdmUp"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagAdmUp"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">Stock Opname BPKB &middot; powered by Asy-Syam Sakti</footer>
+  </div>
+
+  <!-- MODAL PIN ADMIN -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <h3>Akses Monitoring</h3>
+      <p>Masukkan PIN untuk membuka halaman monitoring dan export.</p>
+      <div class="field" style="margin-bottom:12px;">
+        <input id="pinInput" class="input" type="password" placeholder="Masukkan PIN..." autocomplete="off" />
+      </div>
+      <div class="banner banner-err" id="pinError" style="margin:0 0 12px 0; padding:8px 10px; font-size:12px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnPinCancel">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPinSubmit">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= GANTI DENGAN URL WEB APP APPS SCRIPT KAMU =======
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxwHhgcd0VUWyXBnjDzxrokjBfvIsgFXof23rAXolt20tCFcFfsoQGJM6BRgxFQFidV/exec';
+    const CHUNK_SIZE = 500;
+
+    // State aplikasi
+    let activeBranch = '';
+    let parsedRows = [];
+    let selectedFileName = '';
+    let branchChart = null;
+    let adminChart = null;
+    let adminToken = '';
+    let adminBranches = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function pct(found, total) {
+      if (!total) return '0%';
+      return ((found / total) * 100).toFixed(1).replace(/\.0$/, '') + '%';
+    }
+
+    async function callApi(payload) {
+      if (API_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
+        throw new Error('API_URL di index.html belum diisi URL Web App Apps Script.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP Error ' + res.status);
+      return await res.json();
+    }
+
+    function showBanner(elId, type, text, listItems) {
+      const el = $(elId);
+      el.className = 'banner show ' + (type === 'ok' ? 'banner-ok' : type === 'err' ? 'banner-err' : 'banner-warn');
+      let html = esc(text);
+      if (listItems && listItems.length) {
+        html += '<ul class="banner-list">' + listItems.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
+      }
+      el.innerHTML = html;
+    }
+
+    function hideBanner(elId) {
+      const el = $(elId);
+      el.className = 'banner';
+      el.innerHTML = '';
+    }
+
+    function badgeStatus(st) {
+      const u = String(st || '').toUpperCase();
+      if (u === 'ITR') return '<span class="badge b-itr">ITR</span>';
+      if (u === 'OHD') return '<span class="badge b-ohd">OHD</span>';
+      if (u === 'OLN') return '<span class="badge b-oln">OLN</span>';
+      return '<span class="badge b-inv">' + esc(st || 'KOSONG') + '</span>';
+    }
+
+    /* ==================== PIC: SUMMARY & GRAFIK ==================== */
+
+    function renderSummaryCards(summary) {
+      ['ITR', 'OHD', 'OLN'].forEach(st => {
+        const key = st.toLowerCase();
+        const d = summary[st] || { total: 0, found: 0, notFound: 0 };
+        $(key + 'Total').textContent = d.total.toLocaleString('id-ID');
+        $(key + 'Found').textContent = d.found.toLocaleString('id-ID');
+        $(key + 'Miss').textContent = d.notFound.toLocaleString('id-ID');
+        $('pct' + st).textContent = 'Progress: ' + pct(d.found, d.total);
+      });
+
+      const inv = summary.INVALID ? summary.INVALID.total : 0;
+      if (inv > 0) {
+        showBanner('invalidStatusBanner', 'warn', 'Perhatian: terdapat ' + inv.toLocaleString('id-ID') + ' data pada cabang ini dengan STATUS BPKB kosong atau di luar ITR/OHD/OLN.');
+      } else {
+        hideBanner('invalidStatusBanner');
+      }
+
+      renderBranchChart(summary);
+    }
+
+    function renderBranchChart(summary) {
+      const ctx = $('branchChart').getContext('2d');
+      const dataFound = [summary.ITR.found, summary.OHD.found, summary.OLN.found];
+      const dataMiss = [summary.ITR.notFound, summary.OHD.notFound, summary.OLN.notFound];
+
+      if (branchChart) branchChart.destroy();
+      branchChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['ITR', 'OHD', 'OLN'],
+          datasets: [
+            { label: 'Ditemukan', data: dataFound, backgroundColor: '#059669', borderRadius: 6 },
+            { label: 'Belum Ditemukan', data: dataMiss, backgroundColor: '#DC2626', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          },
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+          }
+        }
+      });
+    }
+
+    function updateSubmitState() {
+      const ready = $('npkPic').value.trim() && $('namaPic').value.trim() &&
+        $('idCabang').value.trim() && parsedRows.length > 0;
+      $('btnSubmitUpload').disabled = !ready;
+    }
+
+    async function loadBranchData() {
+      const cab = $('idCabang').value.trim();
+      if (!cab) {
+        showBanner('uploadBanner', 'err', 'Isi ID Cabang terlebih dahulu.');
+        return;
+      }
+      hideBanner('uploadBanner');
+      $('btnLoadBranch').disabled = true;
+      $('btnLoadBranch').textContent = 'Memuat...';
+      try {
+        const res = await callApi({ action: 'getBranchSummary', idCabang: cab });
+        if (!res.ok) {
+          showBanner('uploadBanner', 'err', res.message || 'Cabang gagal dimuat.');
+          return;
+        }
+        activeBranch = res.idCabang;
+        $('branchSubtitle').textContent = 'Menampilkan cabang ' + res.idCabang + (res.namaCabang ? ' — ' + res.namaCabang : '');
+        $('lastSyncInfo').textContent = 'Update terakhir: ' + (res.updatedAt || '-');
+        renderSummaryCards(res.summary);
+        await loadMasterTable(1);
+        await loadBranchAnomTable(1);
+      } catch (err) {
+        showBanner('uploadBanner', 'err', 'Gagal terhubung ke server: ' + err.message);
+      } finally {
+        $('btnLoadBranch').disabled = false;
+        $('btnLoadBranch').textContent = 'Muat Cabang';
+        updateSubmitState();
+      }
+    }
+
+    async function loadMasterTable(page) {
+      if (!activeBranch) return;
+      $('tbodyMaster').innerHTML = '<tr><td colspan="9" class="empty-row">Memuat data...</td></tr>';
+      try {
+        const res = await callApi({
+          action: 'getBranchRecords',
+          idCabang: activeBranch,
+          status: $('filterStatus').value,
+          hasil: $('filterHasil').value,
+          search: $('searchMaster').value.trim(),
+          page: page || 1,
+          pageSize: 50
+        });
+        if (!res.ok || !res.rows.length) {
+          $('tbodyMaster').innerHTML = '<tr><td colspan="9" class="empty-row">Tidak ada data yang cocok.</td></tr>';
+          $('pagMaster').innerHTML = '';
+          return;
+        }
+        $('tbodyMaster').innerHTML = res.rows.map(r => `
+          <tr>
+            <td><strong>${esc(r.noPolisi)}</strong></td>
+            <td>${esc(r.noKontrak)}</td>
+            <td>${esc(r.namaAnggota)}</td>
+            <td>${esc(r.noBpkb)}</td>
+            <td>${badgeStatus(r.statusBpkb)}</td>
+            <td><span class="badge ${r.hasil === 'DITEMUKAN' ? 'b-found' : 'b-miss'}">${esc(r.hasil)}</span></td>
+            <td>${esc(r.tglOpname || '-')}</td>
+            <td>${esc(r.namaPic || r.npkPic || '-')}</td>
+            <td>${esc(r.catatan || '-')}</td>
+          </tr>
+        `).join('');
+        renderPagination('pagMaster', res.page, res.totalPages, res.total, loadMasterTable);
+      } catch (e) {
+        $('tbodyMaster').innerHTML = '<tr><td colspan="9" class="empty-row">Gagal memuat: ' + esc(e.message) + '</td></tr>';
+      }
+    }
+
+    async function loadBranchAnomTable(page) {
+      if (!activeBranch) return;
+      $('tbodyBranchAnom').innerHTML = '<tr><td colspan="8" class="empty-row">Memuat log anomali...</td></tr>';
+      try {
+        const res = await callApi({
+          action: 'getBranchAnomalies',
+          idCabang: activeBranch,
+          search: $('searchBranchAnom').value.trim(),
+          page: page || 1,
+          pageSize: 50
+        });
+        if (!res.ok || !res.rows.length) {
+          $('tbodyBranchAnom').innerHTML = '<tr><td colspan="8" class="empty-row">Belum ada anomali/duplikat pada cabang ini.</td></tr>';
+          $('pagBranchAnom').innerHTML = '';
+          return;
+        }
+        $('tbodyBranchAnom').innerHTML = res.rows.map(r => `
+          <tr>
+            <td>${esc(r.timestamp)}</td>
+            <td><strong>${esc(r.noPolisiUpload)}</strong></td>
+            <td>${esc(r.noKontrakUpload)}</td>
+            <td><span class="badge b-dup">${esc(r.kategori)}</span></td>
+            <td>${esc(r.cabangMaster || '-')}</td>
+            <td>${esc(r.statusMaster || '-')}</td>
+            <td>${esc(r.namaPic || r.npkPic)}</td>
+            <td>${esc(r.keterangan)}</td>
+          </tr>
+        `).join('');
+        renderPagination('pagBranchAnom', res.page, res.totalPages, res.total, loadBranchAnomTable);
+      } catch (e) {
+        $('tbodyBranchAnom').innerHTML = '<tr><td colspan="8" class="empty-row">Gagal memuat: ' + esc(e.message) + '</td></tr>';
+      }
+    }
+
+    function renderPagination(elId, page, totalPages, total, cb) {
+      const el = $(elId);
+      el.innerHTML = `
+        <span>Total: <strong>${total.toLocaleString('id-ID')}</strong> baris &middot; Halaman ${page} dari ${totalPages}</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" ${page <= 1 ? 'disabled' : ''} data-p="${page - 1}">&laquo; Prev</button>
+          <button type="button" class="btn btn-outline btn-sm" ${page >= totalPages ? 'disabled' : ''} data-p="${page + 1}">Next &raquo;</button>
+        </div>
+      `;
+      el.querySelectorAll('button[data-p]').forEach(btn => {
+        btn.addEventListener('click', () => cb(Number(btn.dataset.p)));
+      });
+    }
+
+    /* ==================== FILE TEMPLATE & PARSING ==================== */
+
+    function downloadTemplate() {
+      const ws = XLSX.utils.aoa_to_sheet([
+        ['NO_KONTRAK', 'NO_POLISI'],
+        ['SABHE1011817', 'T2079EG']
+      ]);
+      ws['A2'].t = 's'; ws['B2'].t = 's';
+      ws['!cols'] = [{ wch: 22 }, { wch: 16 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'TEMPLATE_OPNAME');
+      XLSX.writeFile(wb, 'Template_Stock_Opname_BPKB.xlsx');
+    }
+
+    function normalizeHeader(h) {
+      return String(h || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      parsedRows = [];
+      selectedFileName = file.name;
+      hideBanner('uploadBanner');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', raw: false });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rawArr = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+          if (rawArr.length < 2) {
+            showBanner('uploadBanner', 'err', 'File kosong atau tidak memiliki baris data di bawah header.');
+            $('dzBadge').textContent = 'File tidak valid';
+            updateSubmitState();
+            return;
+          }
+
+          const headers = rawArr[0].map(normalizeHeader);
+          const colKontrak = headers.findIndex(h => h === 'NOKONTRAK' || h === 'NOMORKONTRAK' || h === 'KONTRAK');
+          const colPolisi = headers.findIndex(h => h === 'NOPOLISI' || h === 'NOMORPOLISI' || h === 'NOPOL' || h === 'PLAT');
+
+          if (colKontrak === -1 || colPolisi === -1) {
+            showBanner('uploadBanner', 'err', 'Header kolom tidak sesuai. Wajib ada kolom NO_KONTRAK dan NO_POLISI (silakan klik Download Template).');
+            $('dzBadge').textContent = 'Format salah';
+            updateSubmitState();
+            return;
+          }
+
+          const clean = [];
+          const seenExact = new Set();
+          let localDupPreview = 0;
+
+          for (let i = 1; i < rawArr.length; i++) {
+            const row = rawArr[i];
+            const noKontrak = String(row[colKontrak] || '').trim();
+            const noPolisi = String(row[colPolisi] || '').trim();
+            if (!noKontrak && !noPolisi) continue;
+            const pairKey = noPolisi.toUpperCase().replace(/[^A-Z0-9]/g, '') + '|' + noKontrak.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (seenExact.has(pairKey)) localDupPreview++;
+            else seenExact.add(pairKey);
+            clean.push({ noKontrak, noPolisi });
+          }
+
+          if (!clean.length) {
+            showBanner('uploadBanner', 'err', 'Tidak ada baris data yang bisa dibaca.');
+            $('dzBadge').textContent = 'Kosong';
+            updateSubmitState();
+            return;
+          }
+
+          parsedRows = clean;
+          $('dzText').innerHTML = '<strong>' + esc(file.name) + '</strong> siap diunggah';
+          $('dzBadge').textContent = clean.length.toLocaleString('id-ID') + ' baris';
+
+          if (localDupPreview > 0) {
+            showBanner('uploadBanner', 'warn', 'Pratinjau: terdeteksi ' + localDupPreview + ' baris kembar di file ini. Saat diproses, baris duplikat otomatis dipisah ke LOG_ANOMALI dan tidak dihitung dua kali.');
+          }
+          updateSubmitState();
+        } catch (err) {
+          showBanner('uploadBanner', 'err', 'Gagal membaca file: ' + err.message);
+          updateSubmitState();
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function processUpload() {
+      const npkPic = $('npkPic').value.trim();
+      const namaPic = $('namaPic').value.trim();
+      const idCabang = $('idCabang').value.trim();
+      if (!npkPic || !namaPic || !idCabang || !parsedRows.length) return;
+
+      $('btnSubmitUpload').disabled = true;
+      $('progressWrap').classList.add('show');
+      hideBanner('uploadBanner');
+
+      const batchId = 'B' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const totalChunks = Math.ceil(parsedRows.length / CHUNK_SIZE);
+
+      const agg = { total: 0, matchNew: 0, dupFile: 0, dupAlready: 0, crossBranch: 0, notFound: 0, ambiguous: 0, invalidStatus: 0, incomplete: 0 };
+      const allWarnings = [];
+      let lastRes = null;
+
+      try {
+        for (let c = 0; c < totalChunks; c++) {
+          const slice = parsedRows.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
+          const pctVal = Math.round((c / totalChunks) * 100);
+          $('progressFill').style.width = pctVal + '%';
+          $('progressText').textContent = 'Mengirim batch ' + (c + 1) + '/' + totalChunks + ' (' + slice.length + ' baris)...';
+
+          let attempt = 0;
+          let res = null;
+          while (attempt < 5) {
+            res = await callApi({
+              action: 'uploadChunk',
+              batchId,
+              chunkIndex: c,
+              totalChunks,
+              fileName: selectedFileName,
+              idCabang,
+              npkPic,
+              namaPic,
+              rows: slice
+            });
+            if (res.ok) break;
+            if (res.retry) {
+              attempt++;
+              $('progressText').textContent = 'Antrean server sibuk, mencoba ulang batch ' + (c + 1) + ' (percobaan ' + attempt + ')...';
+              await new Promise(r => setTimeout(r, 2000));
+              continue;
+            }
+            throw new Error(res.message || 'Upload gagal di server.');
+          }
+
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Batch gagal setelah percobaan ulang.');
+          lastRes = res;
+          Object.keys(agg).forEach(k => agg[k] += (res.stats[k] || 0));
+          (res.warnings || []).forEach(w => { if (allWarnings.length < 15) allWarnings.push(w); });
+        }
+
+        $('progressFill').style.width = '100%';
+        $('progressText').textContent = 'Selesai diproses!';
+
+        if (lastRes) {
+          activeBranch = idCabang;
+          $('branchSubtitle').textContent = 'Menampilkan cabang ' + idCabang + (lastRes.namaCabang ? ' — ' + lastRes.namaCabang : '');
+          $('lastSyncInfo').textContent = 'Update terakhir: ' + (lastRes.updatedAt || '-');
+          renderSummaryCards(lastRes.summary);
+        }
+
+        const totalDup = agg.dupFile + agg.dupAlready;
+        const totalOther = agg.notFound + agg.ambiguous + agg.invalidStatus + agg.incomplete;
+        const summaryLine = `Hasil Upload (${agg.total} baris): ${agg.matchNew} baru DITEMUKAN` +
+          ` · ${totalDup} DUPLIKAT (${agg.dupFile} dlm file, ${agg.dupAlready} sudah opname)` +
+          ` · ${agg.crossBranch} BEDA CABANG` +
+          ` · ${totalOther} anomali lain (dipisah ke LOG_ANOMALI).`;
+
+        showBanner('uploadBanner', (totalDup + agg.crossBranch + totalOther) > 0 ? 'warn' : 'ok', summaryLine, allWarnings);
+
+        // Reset input file supaya tidak tidak sengaja klik upload dua kali
+        parsedRows = [];
+        $('fileInput').value = '';
+        $('dzText').innerHTML = '<strong>Pilih atau seret file Excel/CSV</strong> (Kolom wajib: NO_KONTRAK &amp; NO_POLISI)';
+        $('dzBadge').textContent = 'Selesai';
+
+        await loadMasterTable(1);
+        await loadBranchAnomTable(1);
+      } catch (err) {
+        showBanner('uploadBanner', 'err', 'Proses terhenti: ' + err.message);
+      } finally {
+        setTimeout(() => $('progressWrap').classList.remove('show'), 1800);
+        updateSubmitState();
+      }
+    }
+
+    /* ==================== ADMIN TERSEMBUNYI (KLIK 3x LOGO) ==================== */
+
+    let logoClicks = 0;
+    let logoTimer = null;
+    $('brandLogo').addEventListener('click', () => {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      if (logoClicks >= 3) {
+        logoClicks = 0;
+        if (adminToken) {
+          openAdminView();
+        } else {
+          $('pinInput').value = '';
+          hideBanner('pinError');
+          $('pinModal').classList.add('show');
+          setTimeout(() => $('pinInput').focus(), 100);
+        }
+        return;
+      }
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+    });
+
+    $('btnPinCancel').addEventListener('click', () => $('pinModal').classList.remove('show'));
+    $('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAdminPin(); });
+    $('btnPinSubmit').addEventListener('click', submitAdminPin);
+
+    async function submitAdminPin() {
+      const pin = $('pinInput').value.trim();
+      if (!pin) return;
+      $('btnPinSubmit').disabled = true;
+      hideBanner('pinError');
+      try {
+        const res = await callApi({ action: 'adminLogin', pin });
+        if (!res.ok) {
+          showBanner('pinError', 'err', res.message || 'PIN salah.');
+          return;
+        }
+        adminToken = res.token;
+        $('pinModal').classList.remove('show');
+        openAdminView();
+      } catch (err) {
+        showBanner('pinError', 'err', err.message);
+      } finally {
+        $('btnPinSubmit').disabled = false;
+      }
+    }
+
+    async function openAdminView() {
+      $('picView').classList.add('hidden');
+      $('adminView').classList.remove('hidden');
+      await loadAdminDashboard();
+    }
+
+    async function closeAdminView(logout) {
+      if (logout && adminToken) {
+        try { await callApi({ action: 'adminLogout', token: adminToken }); } catch (e) {}
+        adminToken = '';
+      }
+      $('adminView').classList.add('hidden');
+      $('picView').classList.remove('hidden');
+    }
+
+    async function loadAdminDashboard() {
+      hideBanner('adminBanner');
+      try {
+        const res = await callApi({ action: 'getAdminDashboard', token: adminToken });
+        if (!res.ok) throw new Error(res.message);
+        adminBranches = res.branches || [];
+        $('adminUpdated').textContent = 'Total cabang: ' + adminBranches.length + ' · Diperbarui: ' + (res.updatedAt || '-');
+
+        const t = res.totals;
+        ['ITR', 'OHD', 'OLN'].forEach(st => {
+          const cap = st.charAt(0) + st.slice(1).toLowerCase();
+          $('adm' + cap + 'T').textContent = t[st].total.toLocaleString('id-ID');
+          $('adm' + cap + 'F').textContent = t[st].found.toLocaleString('id-ID');
+          $('adm' + cap + 'M').textContent = t[st].notFound.toLocaleString('id-ID');
+          $('admPct' + st).textContent = pct(t[st].found, t[st].total);
+        });
+
+        renderAdminChart();
+        renderAdminSummaryTable();
+      } catch (err) {
+        showBanner('adminBanner', 'err', err.message);
+        if (err.message.toLowerCase().includes('sesi admin')) closeAdminView(true);
+      }
+    }
+
+    function renderAdminChart() {
+      const st = $('admChartStatus').value;
+      const top = adminBranches.slice(0, 35);
+      const labels = top.map(b => b.idCabang);
+      const found = top.map(b => b[st].found);
+      const miss = top.map(b => b[st].notFound);
+
+      const ctx = $('adminChart').getContext('2d');
+      if (adminChart) adminChart.destroy();
+      adminChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Ditemukan (' + st + ')', data: found, backgroundColor: '#059669', borderRadius: 4 },
+            { label: 'Belum Ditemukan (' + st + ')', data: miss, backgroundColor: '#DC2626', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function renderAdminSummaryTable() {
+      const q = $('admSearchBranch').value.trim().toUpperCase();
+      const filtered = adminBranches.filter(b =>
+        !q || (b.idCabang + ' ' + b.namaCabang).toUpperCase().includes(q)
+      );
+      if (!filtered.length) {
+        $('tbodyAdmSummary').innerHTML = '<tr><td colspan="7" class="empty-row">Data cabang kosong.</td></tr>';
+        return;
+      }
+      $('tbodyAdmSummary').innerHTML = filtered.map(b => `
+        <tr>
+          <td><strong>${esc(b.idCabang)}</strong></td>
+          <td>${esc(b.namaCabang)}</td>
+          <td>${b.ITR.found}/${b.ITR.total} (${pct(b.ITR.found, b.ITR.total)})</td>
+          <td>${b.OHD.found}/${b.OHD.total} (${pct(b.OHD.found, b.OHD.total)})</td>
+          <td>${b.OLN.found}/${b.OLN.total} (${pct(b.OLN.found, b.OLN.total)})</td>
+          <td>${b.invalid}</td>
+          <td>${esc(b.lastUpdate)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadAdminLogs(type, page) {
+      const isUp = type === 'UPLOAD';
+      const tbody = $(isUp ? 'tbodyAdmUp' : 'tbodyAdmAnom');
+      const cols = isUp ? 10 : 8;
+      tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">Memuat...</td></tr>`;
+      try {
+        const res = await callApi({
+          action: 'getAdminLogs',
+          token: adminToken,
+          type,
+          category: isUp ? 'ALL' : $('admAnomCat').value,
+          search: $(isUp ? 'admUpSearch' : 'admAnomSearch').value.trim(),
+          page: page || 1,
+          pageSize: 50
+        });
+        if (!res.ok) throw new Error(res.message);
+        if (!res.rows.length) {
+          tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">Tidak ada data log.</td></tr>`;
+          $(isUp ? 'pagAdmUp' : 'pagAdmAnom').innerHTML = '';
+          return;
+        }
+        if (isUp) {
+          tbody.innerHTML = res.rows.map(r => `
+            <tr>
+              <td>${esc(r.timestamp)}</td><td><strong>${esc(r.idCabang)}</strong></td>
+              <td>${esc(r.namaPic || r.npkPic)}</td><td>${esc(r.namaFile)}</td>
+              <td>${esc(r.totalBaris)}</td><td>${esc(r.matchBaru)}</td>
+              <td>${esc(r.dupFile)}</td><td>${esc(r.dupSudah)}</td>
+              <td>${esc(r.bedaCabang)}</td><td>${esc(r.anomaliLain)}</td>
+            </tr>
+          `).join('');
+          renderPagination('pagAdmUp', res.page, res.totalPages, res.total, p => loadAdminLogs('UPLOAD', p));
+        } else {
+          tbody.innerHTML = res.rows.map(r => `
+            <tr>
+              <td>${esc(r.timestamp)}</td><td>${esc(r.idCabangUpload)}</td>
+              <td>${esc(r.namaPic || r.npkPic)}</td><td><strong>${esc(r.noPolisiUpload)}</strong></td>
+              <td>${esc(r.noKontrakUpload)}</td><td><span class="badge b-dup">${esc(r.kategori)}</span></td>
+              <td>${esc(r.cabangMaster || '-')}</td><td>${esc(r.keterangan)}</td>
+            </tr>
+          `).join('');
+          renderPagination('pagAdmAnom', res.page, res.totalPages, res.total, p => loadAdminLogs('ANOMALI', p));
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* ==================== EVENT BINDINGS ==================== */
+
+    $('btnDownloadTpl').addEventListener('click', downloadTemplate);
+    $('btnLoadBranch').addEventListener('click', loadBranchData);
+    $('idCabang').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadBranchData(); });
+    ['npkPic', 'namaPic', 'idCabang'].forEach(id => $(id).addEventListener('input', updateSubmitState));
+    $('btnSubmitUpload').addEventListener('click', processUpload);
+
+    $('fileInput').addEventListener('change', (e) => handleSelectedFile(e.target.files[0]));
+    const dz = $('dropzone');
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault(); dz.classList.remove('dragover');
+      handleSelectedFile(e.dataTransfer.files[0]);
+    });
+
+    $('btnSearchMaster').addEventListener('click', () => loadMasterTable(1));
+    $('filterStatus').addEventListener('change', () => loadMasterTable(1));
+    $('filterHasil').addEventListener('change', () => loadMasterTable(1));
+    $('searchMaster').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMasterTable(1); });
+    $('btnSearchBranchAnom').addEventListener('click', () => loadBranchAnomTable(1));
+
+    document.querySelectorAll('[data-pictab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-pictab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.pictab;
+        $('picTabMaster').classList.toggle('hidden', t !== 'master');
+        $('picTabAnomali').classList.toggle('hidden', t !== 'anomali');
+      });
+    });
+
+    document.querySelectorAll('[data-admtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-admtab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.admtab;
+        $('admTabSummary').classList.toggle('hidden', t !== 'summary');
+        $('admTabAnomali').classList.toggle('hidden', t !== 'anomali');
+        $('admTabUpload').classList.toggle('hidden', t !== 'upload');
+        if (t === 'anomali') loadAdminLogs('ANOMALI', 1);
+        if (t === 'upload') loadAdminLogs('UPLOAD', 1);
+      });
+    });
+
+    $('admChartStatus').addEventListener('change', renderAdminChart);
+    $('admSearchBranch').addEventListener('input', renderAdminSummaryTable);
+    $('btnAdmAnomSearch').addEventListener('click', () => loadAdminLogs('ANOMALI', 1));
+    $('admAnomCat').addEventListener('change', () => loadAdminLogs('ANOMALI', 1));
+    $('btnAdmUpSearch').addEventListener('click', () => loadAdminLogs('UPLOAD', 1));
+    $('btnAdminRefresh').addEventListener('click', loadAdminDashboard);
+    $('btnAdminExit').addEventListener('click', () => closeAdminView(true));
+
+    $('btnAdminRebuild').addEventListener('click', async () => {
+      if (!confirm('Jalankan Rebuild Index dari DB_MASTER?\n\nCatatan: jika DB_MASTER >200.000 baris, paling aman dijalankan langsung dari menu Google Sheets: Admin BPKB > 2. Rebuild Index Master.')) return;
+      showBanner('adminBanner', 'warn', 'Sedang membangun ulang index, mohon tunggu...');
+      try {
+        const res = await callApi({ action: 'adminRebuildIndex', token: adminToken });
+        showBanner('adminBanner', res.ok ? 'ok' : 'err', res.message || 'Selesai.');
+        if (res.ok) loadAdminDashboard();
+      } catch (e) {
+        showBanner('adminBanner', 'err', 'Gagal: ' + e.message);
+      }
+    });
+
+    $('btnExportFull').addEventListener('click', async () => {
+      try {
+        const res = await callApi({ action: 'getAdminExportFullUrl', token: adminToken });
+        if (!res.ok) throw new Error(res.message);
+        window.open(res.url, '_blank', 'noopener');
+      } catch (e) {
+        showBanner('adminBanner', 'err', e.message);
+      }
+    });
+
+    $('btnExportBranchCsv').addEventListener('click', async () => {
+      const idCab = $('expCabang').value.trim();
+      if (!idCab) {
+        showBanner('adminBanner', 'err', 'Isi ID Cabang terlebih dahulu untuk export CSV per cabang.');
+        return;
+      }
+      showBanner('adminBanner', 'warn', 'Menyiapkan file CSV...');
+      try {
+        const res = await callApi({
+          action: 'getAdminExportCsv',
+          token: adminToken,
+          target: 'BRANCH',
+          idCabang: idCab,
+          status: $('expStatus').value,
+          hasil: $('expHasil').value
+        });
+        if (!res.ok) throw new Error(res.message);
+        downloadBlob(res.csv, res.filename, 'text/csv;charset=utf-8;');
+        showBanner('adminBanner', 'ok', 'File ' + res.filename + ' berhasil diunduh.');
+      } catch (e) {
+        showBanner('adminBanner', 'err', e.message);
+      }
+    });
+
+    $('btnExportAnomCsv').addEventListener('click', async () => {
+      showBanner('adminBanner', 'warn', 'Menyiapkan file LOG_ANOMALI.csv...');
+      try {
+        const res = await callApi({ action: 'getAdminExportCsv', token: adminToken, target: 'ANOMALI' });
+        if (!res.ok) throw new Error(res.message);
+        downloadBlob(res.csv, res.filename, 'text/csv;charset=utf-8;');
+        showBanner('adminBanner', 'ok', 'File ' + res.filename + ' diunduh.' + (res.truncated ? ' (Dibatasi 15.000 baris terakhir; gunakan Export Full .xlsx untuk data utuh.)' : ''));
+      } catch (e) {
+        showBanner('adminBanner', 'err', e.message);
+      }
+    });
+  </script>
+</body>
+</html>
